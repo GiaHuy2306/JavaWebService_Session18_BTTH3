@@ -45,10 +45,15 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/**").permitAll() // Cho phép truy cập không qua xác thực
                         .requestMatchers(HttpMethod.GET, "/api/products/**").authenticated()
 
-                        // Chỉ ADMIN hoặc STAFF mới có quyền THÊM, SỬA, XÓA sản phẩm
-                        .requestMatchers(HttpMethod.POST, "/api/products/**").hasAnyRole("ADMIN", "STAFF")
-                        .requestMatchers(HttpMethod.PUT, "/api/products/**").hasAnyRole("ADMIN", "STAFF")
-                        .requestMatchers(HttpMethod.DELETE, "/api/products/**").hasAnyRole("ADMIN", "STAFF")
+                        .requestMatchers(HttpMethod.GET, "/api/products/**").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/products/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_STAFF")
+                        .requestMatchers(HttpMethod.PUT, "/api/products/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_STAFF")
+                        .requestMatchers(HttpMethod.DELETE, "/api/products/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_STAFF")
+
+                        .requestMatchers(HttpMethod.POST, "/api/orders").hasAuthority("ROLE_USER")
+                        .requestMatchers(HttpMethod.GET, "/api/orders/my").hasAuthority("ROLE_USER")
+                        .requestMatchers(HttpMethod.GET, "/api/orders").hasAnyAuthority("ROLE_STAFF", "ROLE_ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/orders/**").hasAnyAuthority("ROLE_STAFF", "ROLE_ADMIN")
 
                         // 3. Các request còn lại đều phải xác thực
                         .anyRequest().authenticated()
